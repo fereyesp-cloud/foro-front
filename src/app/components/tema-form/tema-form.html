@@ -1,0 +1,41 @@
+<h2>Nuevo tema</h2>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+<form [formGroup]="form" (ngSubmit)="publicar()">
+  <label>
+    Categoría
+    <select formControlName="categoriaId">
+      <option [ngValue]="null">Selecciona una categoría</option>
+      @for (categoria of categorias(); track categoria.id) {
+        <option [ngValue]="categoria.id">{{ categoria.nombre }}</option>
+      }
+    </select>
+  </label>
+  @if (form.controls.categoriaId.touched && form.controls.categoriaId.invalid) {
+    <small class="error">Elige una categoría</small>
+  }
+
+  <label>
+    Título
+    <input formControlName="titulo" />
+  </label>
+  @if (form.controls.titulo.touched && form.controls.titulo.invalid) {
+    <small class="error">El título es obligatorio (máximo 100 caracteres)</small>
+  }
+
+  <label>
+    Contenido
+    <textarea formControlName="contenido" rows="6"></textarea>
+  </label>
+  @if (form.controls.contenido.touched && form.controls.contenido.invalid) {
+    <small class="error">El contenido es obligatorio</small>
+  }
+
+  <div class="acciones">
+    <button type="submit">Publicar</button>
+    <a routerLink="/temas">Cancelar</a>
+  </div>
+</form>

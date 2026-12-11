@@ -1,0 +1,39 @@
+<h2>Crear cuenta</h2>
+
+@if (exito()) {
+  <p class="exito">Cuenta creada. Ya puedes <a routerLink="/login">iniciar sesión</a>.</p>
+}
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+<form [formGroup]="form" (ngSubmit)="registrar()">
+  <label>
+    Nombre
+    <input formControlName="nombre" />
+  </label>
+  @if (form.controls.nombre.touched && form.controls.nombre.invalid) {
+    <small class="error">El nombre es obligatorio</small>
+  }
+
+  <label>
+    Email
+    <input type="email" formControlName="email" />
+  </label>
+  @if (form.controls.email.touched && form.controls.email.invalid) {
+    <small class="error">Ingresa un email válido</small>
+  }
+
+  <label>
+    Contraseña
+    <input type="password" formControlName="password" />
+  </label>
+  @if (form.controls.password.touched && form.controls.password.invalid) {
+    <small class="error">La contraseña debe tener entre 8 y 20 caracteres</small>
+  }
+
+  <button type="submit">Registrarme</button>
+</form>
+
+<p>¿Ya tienes cuenta? <a routerLink="/login">Inicia sesión</a></p>

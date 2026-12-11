@@ -1,0 +1,16 @@
+<header>
+  <h1><a routerLink="/temas">Foro DUOC</a></h1>
+  <nav>
+    @if (auth.usuario(); as usuario) {
+      <span class="usuario">{{ usuario.nombre }} ({{ usuario.rol }})</span>
+      <button type="button" class="secundario" (click)="salir()">Salir</button>
+    } @else {
+      <a routerLink="/login">Ingresar</a>
+      <a routerLink="/registro">Registrarse</a>
+    }
+  </nav>
+</header>
+
+<main>
+  <router-outlet />
+</main>

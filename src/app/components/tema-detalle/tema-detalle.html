@@ -1,0 +1,46 @@
+<a routerLink="/temas">← Volver a los temas</a>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+@if (detalle(); as d) {
+  <article class="tema">
+    <h2>{{ d.tema.titulo }}</h2>
+    <small>
+      {{ d.tema.categoriaNombre }} · Usuario #{{ d.tema.autorId }} · {{ d.tema.fechaCreacion | date: 'dd-MM-yyyy HH:mm' }}
+    </small>
+    <p>{{ d.tema.contenido }}</p>
+
+    @if (auth.puedeEliminar(d.tema.autorId)) {
+      <button type="button" class="peligro" (click)="eliminar()">Eliminar tema</button>
+    }
+  </article>
+
+  <h3>Comentarios ({{ d.comentarios.length }})</h3>
+  <ul class="comentarios">
+    @for (comentario of d.comentarios; track comentario.id) {
+      <li>
+        <p>{{ comentario.contenido }}</p>
+        <small>Usuario #{{ comentario.autorId }} · {{ comentario.fechaCreacion | date: 'dd-MM-yyyy HH:mm' }}</small>
+      </li>
+    } @empty {
+      <li class="vacio">Todavía no hay comentarios</li>
+    }
+  </ul>
+
+  @if (auth.estaLogueado()) {
+    <form [formGroup]="comentarioForm" (ngSubmit)="comentar()">
+      <label>
+        Tu comentario
+        <textarea formControlName="contenido" rows="3"></textarea>
+      </label>
+      @if (comentarioForm.controls.contenido.touched && comentarioForm.controls.contenido.invalid) {
+        <small class="error">El comentario es obligatorio</small>
+      }
+      <button type="submit">Comentar</button>
+    </form>
+  } @else {
+    <p><a routerLink="/login">Inicia sesión</a> para comentar.</p>
+  }
+}
