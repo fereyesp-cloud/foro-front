@@ -1,59 +1,64 @@
-# ForoFront
+# Foro DUOC — Frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.1.
+Frontend en **Angular 22** del sistema de foros del curso Desarrollo FullStack III (DUOC UC). Consume dos microservicios Spring Boot:
 
-## Development server
+| Microservicio | Puerto local | Rutas que usa el front |
+|---|---|---|
+| `ms-usuarios` | 8081 | `/api/auth/login`, `/api/usuarios` |
+| `ms-foro` | 8082 | `/api/categorias`, `/api/temas` |
 
-To start a local development server, run:
+## Funcionalidades
 
-```bash
-ng serve
-```
+- Registro e inicio de sesión de usuarios.
+- Listado de temas con filtro por categoría y búsqueda por título.
+- Detalle del tema con sus comentarios.
+- Crear temas y comentar (solo con sesión iniciada).
+- Eliminar temas (el autor, un moderador o un administrador).
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Ejecutar en local
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Requisitos: Node.js 24 y los dos microservicios corriendo.
 
 ```bash
-ng generate --help
+npm install
+npx ng serve
 ```
 
-## Building
+Abrir http://localhost:4200. En desarrollo el front llama directamente a `localhost:8081` y `localhost:8082` (ver `src/environments/environment.development.ts`).
 
-To build the project run:
+## Pruebas unitarias y cobertura
+
+Las pruebas usan **Vitest** y la cobertura **v8**. El mínimo exigido es **80 %** en sentencias, ramas, funciones y líneas (`coverageThresholds` en `angular.json`); si no se cumple, el comando falla.
 
 ```bash
-ng build
+npx ng test --watch=false --coverage
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+El reporte queda en `coverage/foro-front/` (HTML y `lcov.info`).
 
-## Running unit tests
+## Análisis con SonarQube
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+Se analiza con SonarQube local (Docker) usando `sonar-project.properties`, que toma la cobertura desde `coverage/foro-front/lcov.info`. El token se entrega solo como variable de entorno, nunca en archivos:
 
-```bash
-ng test
+```powershell
+npx ng test --watch=false --coverage
+$env:SONAR_TOKEN = "<token>"
+npx @sonar/scan
 ```
 
-## Running end-to-end tests
+## CI/CD con GitHub Actions
 
-For end-to-end (e2e) testing, run:
+El workflow `.github/workflows/ci-cd.yml` se ejecuta en cada push a `main`:
 
-```bash
-ng e2e
-```
+1. **test**: instala dependencias y ejecuta las pruebas con cobertura; falla si baja del 80 %.
+2. **publish**: construye la imagen Docker y la publica en Amazon ECR (`foro-front`).
+3. **deploy-ec2**: despliega la imagen en la instancia EC2 mediante AWS Systems Manager.
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+Secretos requeridos: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN`.
+Variables requeridas: `AWS_REGION`, `EC2_INSTANCE_ID`.
 
-## Additional Resources
+## Despliegue en AWS
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- `Dockerfile`: compila Angular y lo sirve con Nginx (puerto 80 del contenedor, publicado en el 4000 del host).
+- `ec2/foro-ec2-stack.yml`: plantilla CloudFormation de la instancia EC2. Su Nginx enruta `/api/auth` y `/api/usuarios` a `ms-usuarios` (8081), `/api/temas` y `/api/categorias` a `ms-foro` (8082) y el resto al front (4000).
+- `ec2/deploy-to-instance.sh` y `ec2/deploy-frontend.sh`: despliegue vía SSM con verificación y rollback.
